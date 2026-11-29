@@ -54,6 +54,21 @@
           "lessons": true
         }
       ]
+    },
+    {
+      "level": 2,
+      "title": "Internals",
+      "blurb": "How Compose and Android work underneath. Watch the video, then read the notes.",
+      "topics": [
+        {
+          "id": "compose-runtime",
+          "title": "Compose Runtime internals",
+          "icon": "⚙️",
+          "file": "compose-runtime.md",
+          "summary": "A narrated video and notes: the compiler plugin, slot table, gap buffer, positional remember, snapshot state, the Recomposer and the Applier.",
+          "video": { "src": "media/compose-runtime.mp4", "poster": "media/compose-runtime.jpg", "length": "1:42", "caption": "Compose Runtime internals, narrated. Use the player's controls to pause on any scene." }
+        }
+      ]
     }
   ]
 }

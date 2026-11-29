@@ -68,6 +68,10 @@ main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 22px; pa
 .lvl-h b { font: 700 12px var(--mono); color: var(--blue-ink); background: var(--blue-soft); padding: 2px 9px; border-radius: 999px; }
 .lvl-h span { font-weight: 800; font-size: 16px; }
 .lvl-blurb { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.side section + section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.vid { margin: 16px 0 22px; }
+.vid video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #0b0c14; }
+.vid figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
 .prog { height: 6px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin-bottom: 4px; }
 .prog div { height: 100%; background: var(--easy); transition: width .25s; }
 .prog-t { font-size: 12px; color: var(--muted); margin-bottom: 12px; font-variant-numeric: tabular-nums; }
@@ -489,7 +493,10 @@ async function renderDoc() {
         el("p", { class: "sum" }, t.summary)),
       el("button", { class: "done-btn", "aria-pressed": done ? "true" : "false", onclick: () => { setDone(id, !doneSet().has(id)); renderDoc(); } },
         done ? "✓ Done" : "Mark as done")),
-    el("div", { class: "meta-row" }, el("span", {}, `~${Math.max(1, Math.round(words / 200))} min read`), el("span", {}, `${toc.length} sections`)),
+    el("div", { class: "meta-row" }, t.video ? el("span", {}, `▶ ${t.video.length} video`) : null, el("span", {}, `~${Math.max(1, Math.round(words / 200))} min read`), el("span", {}, `${toc.length} sections`)),
+    t.video ? el("figure", { class: "vid" },
+      el("video", { src: "/mastery/" + t.video.src, poster: t.video.poster ? "/mastery/" + t.video.poster : null, controls: true, playsinline: true, preload: "metadata" }),
+      el("figcaption", {}, t.video.caption || "")) : null,
     toc.length ? el("nav", { class: "toc", "aria-label": "On this page" }, el("b", {}, "On this page"),
       el("ol", {}, toc.map(s => el("li", {}, el("a", { href: "#" + id + "/" + s.id, onclick: e => { e.preventDefault(); jump(s.id); } }, ...inline(s.text)))))) : null,
     root,
