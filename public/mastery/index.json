@@ -52,6 +52,14 @@
           "file": "retrofit-ktor.md",
           "summary": "15 lessons: HTTP basics, Retrofit and OkHttp, interceptors, token refresh, Ktor Client, errors and testing.",
           "lessons": true
+        },
+        {
+          "id": "di-koin-hilt",
+          "title": "DI: Koin vs Dagger Hilt",
+          "icon": "💉",
+          "file": "di-koin-hilt.md",
+          "summary": "A narrated video and notes: constructor injection, the dependency graph, how Hilt and Koin wire it, compile-time vs runtime checks, and which to pick.",
+          "video": { "youtube": "LcG3ZEVx8xw", "length": "2:25", "caption": "Koin vs Dagger Hilt, narrated. Chapters are in the YouTube description." }
         }
       ]
     },
