@@ -54,6 +54,14 @@
           "lessons": true
         },
         {
+          "id": "networking-errors",
+          "title": "Networking: errors & testing",
+          "icon": "📡",
+          "file": "networking-errors.md",
+          "summary": "A narrated video and notes: the three ways a call fails, a sealed NetworkResult with safeCall, UI states, retry with backoff, and testing with MockWebServer.",
+          "video": { "youtube": "bahIn6obwJ4", "length": "2:10", "caption": "Networking, errors and testing, narrated. Chapters are in the YouTube description." }
+        },
+        {
           "id": "di-koin-hilt",
           "title": "DI: Koin vs Dagger Hilt",
           "icon": "💉",
