@@ -70,7 +70,7 @@ main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 22px; pa
 .lvl-blurb { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
 .side section + section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .vid { margin: 16px 0 22px; }
-.vid video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #0b0c14; }
+.vid video, .vid iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: #0b0c14; }
 .vid figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
 .prog { height: 6px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin-bottom: 4px; }
 .prog div { height: 100%; background: var(--easy); transition: width .25s; }
@@ -495,8 +495,12 @@ async function renderDoc() {
         done ? "✓ Done" : "Mark as done")),
     el("div", { class: "meta-row" }, t.video ? el("span", {}, `▶ ${t.video.length} video`) : null, el("span", {}, `~${Math.max(1, Math.round(words / 200))} min read`), el("span", {}, `${toc.length} sections`)),
     t.video ? el("figure", { class: "vid" },
-      el("video", { src: "/mastery/" + t.video.src, poster: t.video.poster ? "/mastery/" + t.video.poster : null, controls: true, playsinline: true, preload: "metadata" }),
-      el("figcaption", {}, t.video.caption || "")) : null,
+      t.video.youtube
+        ? el("iframe", { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(t.video.youtube) + "?rel=0&modestbranding=1", title: t.title + " video",
+            loading: "lazy", allow: "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" })
+        : el("video", { src: "/mastery/" + t.video.src, poster: t.video.poster ? "/mastery/" + t.video.poster : null, controls: true, playsinline: true, preload: "metadata" }),
+      el("figcaption", {}, t.video.caption || "",
+        t.video.youtube ? [" ", el("a", { href: "https://youtu.be/" + encodeURIComponent(t.video.youtube), target: "_blank", rel: "noopener" }, "Watch on YouTube ↗")] : null)) : null,
     toc.length ? el("nav", { class: "toc", "aria-label": "On this page" }, el("b", {}, "On this page"),
       el("ol", {}, toc.map(s => el("li", {}, el("a", { href: "#" + id + "/" + s.id, onclick: e => { e.preventDefault(); jump(s.id); } }, ...inline(s.text)))))) : null,
     root,

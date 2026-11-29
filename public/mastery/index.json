@@ -66,7 +66,7 @@
           "icon": "⚙️",
           "file": "compose-runtime.md",
           "summary": "A narrated video and notes: the compiler plugin, slot table, gap buffer, positional remember, snapshot state, the Recomposer and the Applier.",
-          "video": { "src": "media/compose-runtime.mp4", "poster": "media/compose-runtime.jpg", "length": "1:42", "caption": "Compose Runtime internals, narrated. Use the player's controls to pause on any scene." }
+          "video": { "youtube": "kVouR20acm0", "length": "1:42", "caption": "Compose Runtime internals, narrated. Chapters are in the YouTube description." }
         }
       ]
     }
