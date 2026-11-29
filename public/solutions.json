@@ -778,5 +778,31 @@
         "gotcha": "Start the global maximum at Int.MIN_VALUE rather than 0, otherwise a tree with only negative values wrongly returns 0."
       }
     ]
+  },
+  "31": {
+    "day": 31,
+    "items": [
+      {
+        "approach": "Use the BST ordering instead of searching both subtrees. If both p and q are smaller than the current node, the LCA is in the left subtree; if both are larger, it is in the right subtree. The first node where they split (or that equals one of them) is the LCA.",
+        "time": "O(h)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun lowestCommonAncestor(root: TreeNode?, p: TreeNode?, q: TreeNode?): TreeNode? {\n        val a = p!!.`val`\n        val b = q!!.`val`\n        var cur = root\n        while (cur != null) {\n            cur = when {\n                a < cur.`val` && b < cur.`val` -> cur.left\n                a > cur.`val` && b > cur.`val` -> cur.right\n                else -> return cur\n            }\n        }\n        return null\n    }\n}",
+        "gotcha": "A node can be its own ancestor, so when the current node equals p or q you must return it rather than keep descending."
+      },
+      {
+        "approach": "DFS while carrying the maximum value seen on the path from the root. A node is good if its value is at least that maximum. Pass the updated maximum down to both children and sum the counts.",
+        "time": "O(n)",
+        "space": "O(h)",
+        "code": "class Solution {\n    fun goodNodes(root: TreeNode?): Int {\n        fun dfs(node: TreeNode?, maxSoFar: Int): Int {\n            if (node == null) return 0\n            val good = if (node.`val` >= maxSoFar) 1 else 0\n            val m = maxOf(maxSoFar, node.`val`)\n            return good + dfs(node.left, m) + dfs(node.right, m)\n        }\n        return dfs(root, Int.MIN_VALUE)\n    }\n}",
+        "gotcha": "Use >= not >, because a node equal to the path maximum still counts as good (the root is always good)."
+      },
+      {
+        "approach": "Serialize with a preorder traversal, writing each value followed by a delimiter and a marker such as # for null children. Because nulls are recorded, preorder alone uniquely defines the tree. Deserialize by consuming tokens in the same preorder: read a token, return null for #, otherwise create the node and recursively build its left then right child.",
+        "time": "O(n)",
+        "space": "O(n)",
+        "code": "class Codec {\n    fun serialize(root: TreeNode?): String {\n        val sb = StringBuilder()\n        fun dfs(node: TreeNode?) {\n            if (node == null) {\n                sb.append(\"#,\")\n                return\n            }\n            sb.append(node.`val`).append(',')\n            dfs(node.left)\n            dfs(node.right)\n        }\n        dfs(root)\n        return sb.toString()\n    }\n\n    fun deserialize(data: String): TreeNode? {\n        val tokens = data.split(',').iterator()\n        fun build(): TreeNode? {\n            val s = tokens.next()\n            if (s == \"#\") return null\n            val node = TreeNode(s.toInt())\n            node.left = build()\n            node.right = build()\n            return node\n        }\n        return build()\n    }\n}",
+        "gotcha": "Values can be negative or multi-digit, so always use a delimiter and null markers; concatenating digits without them makes the string ambiguous."
+      }
+    ]
   }
 }
