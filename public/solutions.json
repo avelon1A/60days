@@ -804,5 +804,31 @@
         "gotcha": "Values can be negative or multi-digit, so always use a delimiter and null markers; concatenating digits without them makes the string ambiguous."
       }
     ]
+  },
+  "32": {
+    "day": 32,
+    "items": [
+      {
+        "approach": "Keep a min-heap holding only the k largest values seen so far. The heap's top is then exactly the kth largest. On each add, push the value and pop the smallest if the heap grows beyond k.",
+        "time": "O(log k) per add",
+        "space": "O(k)",
+        "code": "import java.util.PriorityQueue\n\nclass KthLargest(private val k: Int, nums: IntArray) {\n    private val heap = PriorityQueue<Int>()\n\n    init {\n        nums.forEach { add(it) }\n    }\n\n    fun add(`val`: Int): Int {\n        heap.offer(`val`)\n        if (heap.size > k) heap.poll()\n        return heap.peek()\n    }\n}",
+        "gotcha": "The initial array can have fewer than k elements, so never assume the heap is full before trimming it down to size k."
+      },
+      {
+        "approach": "Stream the array through a min-heap capped at size k. Whenever it exceeds k, drop the smallest element, so the heap always holds the k largest values. Its top at the end is the kth largest. Quickselect averages O(n) but can degrade to O(n^2) on adversarial or duplicate-heavy inputs.",
+        "time": "O(n log k)",
+        "space": "O(k)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun findKthLargest(nums: IntArray, k: Int): Int {\n        val heap = PriorityQueue<Int>()\n        for (n in nums) {\n            heap.offer(n)\n            if (heap.size > k) heap.poll()\n        }\n        return heap.peek()\n    }\n}",
+        "gotcha": "Duplicates count separately (the kth largest of [3,3,2] with k=2 is 3), so don't deduplicate the values."
+      },
+      {
+        "approach": "Keep a max-heap ordered by squared distance and capped at size k. Once it holds more than k points, evict the farthest one, so the k closest remain. Comparing squared distances avoids sqrt and floating-point error.",
+        "time": "O(n log k)",
+        "space": "O(k)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun kClosest(points: Array<IntArray>, k: Int): Array<IntArray> {\n        val heap = PriorityQueue<IntArray>(compareByDescending { it[0] * it[0] + it[1] * it[1] })\n        for (p in points) {\n            heap.offer(p)\n            if (heap.size > k) heap.poll()\n        }\n        return heap.toTypedArray()\n    }\n}",
+        "gotcha": "Using a min-heap of all n points works but costs O(n log n); the max-heap must evict the farthest point, not the nearest."
+      }
+    ]
   }
 }
