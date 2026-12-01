@@ -830,5 +830,31 @@
         "gotcha": "Using a min-heap of all n points works but costs O(n log n); the max-heap must evict the farthest point, not the nearest."
       }
     ]
+  },
+  "33": {
+    "day": 33,
+    "items": [
+      {
+        "approach": "Put all stones into a max-heap. Repeatedly pop the two heaviest; if they differ, push back the difference. When at most one stone remains, return its weight or 0.",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun lastStoneWeight(stones: IntArray): Int {\n        val heap = PriorityQueue<Int>(compareByDescending { it })\n        stones.forEach { heap.add(it) }\n        while (heap.size > 1) {\n            val y = heap.poll()\n            val x = heap.poll()\n            if (y != x) heap.add(y - x)\n        }\n        return heap.peek() ?: 0\n    }\n}",
+        "gotcha": "Kotlin's PriorityQueue is a min-heap by default, so you must pass a descending comparator, and return 0 when the heap ends up empty."
+      },
+      {
+        "approach": "Only the most frequent task shapes the schedule. With maxFreq as the highest count and countMax tasks sharing it, there are (maxFreq - 1) full frames of length n + 1 plus a final partial frame of countMax tasks. If there are enough other tasks to fill every idle slot, the answer is simply the number of tasks, so take the max of the two.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun leastInterval(tasks: CharArray, n: Int): Int {\n        val freq = IntArray(26)\n        tasks.forEach { freq[it - 'A']++ }\n        val maxFreq = freq.max()\n        val countMax = freq.count { it == maxFreq }\n        return maxOf(tasks.size, (maxFreq - 1) * (n + 1) + countMax)\n    }\n}",
+        "gotcha": "Forgetting the max with tasks.size gives a too-small answer when there are so many distinct tasks that no idle slots are needed."
+      },
+      {
+        "approach": "Keep a max-heap for the lower half and a min-heap for the upper half, with the lower half allowed one extra element. Each new number goes into the lower heap, then the lower heap's top moves to the upper heap, and if the upper heap grows larger its top moves back. The median is the lower top, or the average of both tops when the sizes are equal.",
+        "time": "O(log n) per addNum, O(1) per findMedian",
+        "space": "O(n)",
+        "code": "import java.util.PriorityQueue\n\nclass MedianFinder() {\n    private val low = PriorityQueue<Int>(compareByDescending { it })\n    private val high = PriorityQueue<Int>()\n\n    fun addNum(num: Int) {\n        low.add(num)\n        high.add(low.poll())\n        if (high.size > low.size) low.add(high.poll())\n    }\n\n    fun findMedian(): Double =\n        if (low.size > high.size) low.peek().toDouble()\n        else (low.peek().toLong() + high.peek().toLong()) / 2.0\n}",
+        "gotcha": "Adding the two tops as Ints before dividing can overflow and integer division drops the .5, so widen to Long and divide by 2.0."
+      }
+    ]
   }
 }
