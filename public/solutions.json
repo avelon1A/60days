@@ -856,5 +856,31 @@
         "gotcha": "Adding the two tops as Ints before dividing can overflow and integer division drops the .5, so widen to Long and divide by 2.0."
       }
     ]
+  },
+  "34": {
+    "day": 34,
+    "items": [
+      {
+        "approach": "Sort intervals by start. Walk through them, keeping the last merged interval; if the current start is within its end, extend the end to the max of both ends, otherwise start a new merged interval.",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun merge(intervals: Array<IntArray>): Array<IntArray> {\n        intervals.sortBy { it[0] }\n        val result = mutableListOf<IntArray>()\n        for (interval in intervals) {\n            val last = result.lastOrNull()\n            if (last != null && interval[0] <= last[1]) {\n                last[1] = maxOf(last[1], interval[1])\n            } else {\n                result.add(intArrayOf(interval[0], interval[1]))\n            }\n        }\n        return result.toTypedArray()\n    }\n}",
+        "gotcha": "When merging, take the max of the two ends — a fully contained interval like [1,10],[2,3] must not shrink the end to 3."
+      },
+      {
+        "approach": "The input is already sorted and non-overlapping, so do a single pass in three phases. Copy every interval that ends before the new one starts, then merge all intervals that overlap the new one by widening its start and end, then copy the rest.",
+        "time": "O(n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun insert(intervals: Array<IntArray>, newInterval: IntArray): Array<IntArray> {\n        val result = mutableListOf<IntArray>()\n        var start = newInterval[0]\n        var end = newInterval[1]\n        var i = 0\n        val n = intervals.size\n        while (i < n && intervals[i][1] < start) {\n            result.add(intervals[i])\n            i++\n        }\n        while (i < n && intervals[i][0] <= end) {\n            start = minOf(start, intervals[i][0])\n            end = maxOf(end, intervals[i][1])\n            i++\n        }\n        result.add(intArrayOf(start, end))\n        while (i < n) {\n            result.add(intervals[i])\n            i++\n        }\n        return result.toTypedArray()\n    }\n}",
+        "gotcha": "Intervals that merely touch (e.g. [1,2] and [2,3]) count as overlapping, so use <= in the merge condition and strict < in the skip condition."
+      },
+      {
+        "approach": "This is the classic activity-selection greedy. Sort by end time and keep every interval whose start is at or after the end of the last kept one; choosing the earliest-ending interval leaves the most room for the rest. The answer is the total minus the number kept.",
+        "time": "O(n log n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun eraseOverlapIntervals(intervals: Array<IntArray>): Int {\n        if (intervals.isEmpty()) return 0\n        intervals.sortBy { it[1] }\n        var kept = 1\n        var lastEnd = intervals[0][1]\n        for (i in 1 until intervals.size) {\n            if (intervals[i][0] >= lastEnd) {\n                kept++\n                lastEnd = intervals[i][1]\n            }\n        }\n        return intervals.size - kept\n    }\n}",
+        "gotcha": "Sorting by start instead of end gives wrong answers unless you also keep the smaller end on each overlap, and touching intervals like [1,2],[2,3] do not overlap here."
+      }
+    ]
   }
 }
