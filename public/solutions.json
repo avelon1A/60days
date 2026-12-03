@@ -882,5 +882,31 @@
         "gotcha": "Sorting by start instead of end gives wrong answers unless you also keep the smaller end on each overlap, and touching intervals like [1,2],[2,3] do not overlap here."
       }
     ]
+  },
+  "35": {
+    "day": 35,
+    "items": [
+      {
+        "approach": "Track the farthest index reachable so far while scanning left to right. If the current index ever exceeds that reach, it can't be reached, so return false. Otherwise extend reach with i + nums[i]; once reach covers the last index, return true.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun canJump(nums: IntArray): Boolean {\n        var reach = 0\n        for (i in nums.indices) {\n            if (i > reach) return false\n            reach = maxOf(reach, i + nums[i])\n            if (reach >= nums.lastIndex) return true\n        }\n        return true\n    }\n}",
+        "gotcha": "A zero in the array is only a dead end if no earlier index can jump past it, so don't return false just because you see a 0."
+      },
+      {
+        "approach": "If total gas is less than total cost, no start works. Otherwise a unique answer exists: scan once keeping a running tank; whenever it goes negative, no station from the current start up to here can be the start, so reset the tank and set start to the next station.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun canCompleteCircuit(gas: IntArray, cost: IntArray): Int {\n        var total = 0\n        var tank = 0\n        var start = 0\n        for (i in gas.indices) {\n            val diff = gas[i] - cost[i]\n            total += diff\n            tank += diff\n            if (tank < 0) {\n                start = i + 1\n                tank = 0\n            }\n        }\n        return if (total >= 0) start else -1\n    }\n}",
+        "gotcha": "Forgetting the total gas vs total cost check means you may return a start index even when the circuit is impossible."
+      },
+      {
+        "approach": "First record the last index of each character. Then scan, extending the current partition's end to the last occurrence of every character seen. When the scan index reaches that end, all characters in the partition are contained, so close it and record its size.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun partitionLabels(s: String): List<Int> {\n        val last = IntArray(26)\n        for (i in s.indices) last[s[i] - 'a'] = i\n        val result = mutableListOf<Int>()\n        var start = 0\n        var end = 0\n        for (i in s.indices) {\n            end = maxOf(end, last[s[i] - 'a'])\n            if (i == end) {\n                result.add(end - start + 1)\n                start = i + 1\n            }\n        }\n        return result\n    }\n}",
+        "gotcha": "Closing a partition at the first character's last occurrence without extending end for characters inside it produces partitions that share letters."
+      }
+    ]
   }
 }
