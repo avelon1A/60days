@@ -934,5 +934,31 @@
         "gotcha": "Marking a cell visited after recursing into neighbors (instead of before) lets cells be counted twice and can recurse forever."
       }
     ]
+  },
+  "37": {
+    "day": 37,
+    "items": [
+      {
+        "approach": "Traverse the graph with DFS while keeping a map from each original node to its clone. When a node is visited for the first time, create its clone and store it in the map before recursing into neighbors, so cycles resolve to the already-created clone. Each neighbor's clone is then appended to the current clone's neighbor list.",
+        "time": "O(V + E)",
+        "space": "O(V)",
+        "code": "class Solution {\n    private val clones = HashMap<Node, Node>()\n\n    fun cloneGraph(node: Node?): Node? {\n        if (node == null) return null\n        clones[node]?.let { return it }\n        val copy = Node(node.`val`)\n        clones[node] = copy\n        for (neighbor in node.neighbors) {\n            copy.neighbors.add(cloneGraph(neighbor))\n        }\n        return copy\n    }\n}",
+        "gotcha": "Register the clone in the map before visiting neighbors, otherwise a cycle causes infinite recursion."
+      },
+      {
+        "approach": "Run a multi-source BFS starting from every initially rotten orange at once, counting fresh oranges up front. Process the queue level by level; each level is one minute, and every fresh neighbor reached becomes rotten and is enqueued. At the end, return the minutes elapsed if no fresh oranges remain, otherwise -1.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    fun orangesRotting(grid: Array<IntArray>): Int {\n        val m = grid.size\n        val n = grid[0].size\n        val queue = ArrayDeque<Int>()\n        var fresh = 0\n        for (r in 0 until m) for (c in 0 until n) {\n            when (grid[r][c]) {\n                2 -> queue.addLast(r * n + c)\n                1 -> fresh++\n            }\n        }\n        val dirs = intArrayOf(0, 1, 0, -1, 0)\n        var minutes = 0\n        while (queue.isNotEmpty() && fresh > 0) {\n            repeat(queue.size) {\n                val cell = queue.removeFirst()\n                val r = cell / n\n                val c = cell % n\n                for (d in 0 until 4) {\n                    val nr = r + dirs[d]\n                    val nc = c + dirs[d + 1]\n                    if (nr in 0 until m && nc in 0 until n && grid[nr][nc] == 1) {\n                        grid[nr][nc] = 2\n                        fresh--\n                        queue.addLast(nr * n + nc)\n                    }\n                }\n            }\n            minutes++\n        }\n        return if (fresh == 0) minutes else -1\n    }\n}",
+        "gotcha": "Stop the BFS once fresh hits zero (or check it in the loop condition), otherwise you count an extra minute for the final empty level."
+      },
+      {
+        "approach": "Instead of checking whether water from each cell reaches both oceans, flow backwards: start DFS from every border cell of each ocean and move only to neighbors with height greater than or equal to the current cell. This marks all cells that can drain into that ocean. Cells marked by both the Pacific and Atlantic traversals are the answer.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    private val dirs = intArrayOf(0, 1, 0, -1, 0)\n\n    fun pacificAtlantic(heights: Array<IntArray>): List<List<Int>> {\n        val m = heights.size\n        val n = heights[0].size\n        val pacific = Array(m) { BooleanArray(n) }\n        val atlantic = Array(m) { BooleanArray(n) }\n        for (r in 0 until m) {\n            dfs(heights, pacific, r, 0)\n            dfs(heights, atlantic, r, n - 1)\n        }\n        for (c in 0 until n) {\n            dfs(heights, pacific, 0, c)\n            dfs(heights, atlantic, m - 1, c)\n        }\n        val result = mutableListOf<List<Int>>()\n        for (r in 0 until m) for (c in 0 until n) {\n            if (pacific[r][c] && atlantic[r][c]) result.add(listOf(r, c))\n        }\n        return result\n    }\n\n    private fun dfs(h: Array<IntArray>, seen: Array<BooleanArray>, r: Int, c: Int) {\n        if (seen[r][c]) return\n        seen[r][c] = true\n        for (d in 0 until 4) {\n            val nr = r + dirs[d]\n            val nc = c + dirs[d + 1]\n            if (nr in h.indices && nc in h[0].indices && h[nr][nc] >= h[r][c]) {\n                dfs(h, seen, nr, nc)\n            }\n        }\n    }\n}",
+        "gotcha": "In the reverse traversal the comparison is flipped: move to neighbors that are higher or equal, not lower."
+      }
+    ]
   }
 }
