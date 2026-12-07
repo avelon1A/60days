@@ -960,5 +960,57 @@
         "gotcha": "In the reverse traversal the comparison is flipped: move to neighbors that are higher or equal, not lower."
       }
     ]
+  },
+  "38": {
+    "day": 38,
+    "items": [
+      {
+        "approach": "Build an undirected adjacency list from the edges. Run a BFS from source, marking nodes visited as they are enqueued. If destination is ever dequeued, a path exists; if the queue empties first, it does not.",
+        "time": "O(V + E)",
+        "space": "O(V + E)",
+        "code": "class Solution {\n    fun validPath(n: Int, edges: Array<IntArray>, source: Int, destination: Int): Boolean {\n        val adj = Array(n) { mutableListOf<Int>() }\n        for ((u, v) in edges) {\n            adj[u].add(v)\n            adj[v].add(u)\n        }\n        val visited = BooleanArray(n)\n        val queue = ArrayDeque<Int>()\n        queue.addLast(source)\n        visited[source] = true\n        while (queue.isNotEmpty()) {\n            val node = queue.removeFirst()\n            if (node == destination) return true\n            for (next in adj[node]) {\n                if (!visited[next]) {\n                    visited[next] = true\n                    queue.addLast(next)\n                }\n            }\n        }\n        return false\n    }\n}",
+        "gotcha": "Edges are undirected, so add both directions; also source == destination must return true even with no edges."
+      },
+      {
+        "approach": "An 'O' region survives only if it touches the border. Multi-source BFS from every border 'O', temporarily marking reachable cells as '#'. Finally flip remaining 'O' to 'X' and restore '#' back to 'O'.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    fun solve(board: Array<CharArray>) {\n        val m = board.size\n        val n = board[0].size\n        val queue = ArrayDeque<Int>()\n        for (r in 0 until m) for (c in 0 until n) {\n            if ((r == 0 || r == m - 1 || c == 0 || c == n - 1) && board[r][c] == 'O') {\n                board[r][c] = '#'\n                queue.addLast(r * n + c)\n            }\n        }\n        val dirs = intArrayOf(0, 1, 0, -1, 0)\n        while (queue.isNotEmpty()) {\n            val cell = queue.removeFirst()\n            val r = cell / n\n            val c = cell % n\n            for (d in 0 until 4) {\n                val nr = r + dirs[d]\n                val nc = c + dirs[d + 1]\n                if (nr in 0 until m && nc in 0 until n && board[nr][nc] == 'O') {\n                    board[nr][nc] = '#'\n                    queue.addLast(nr * n + nc)\n                }\n            }\n        }\n        for (r in 0 until m) for (c in 0 until n) {\n            board[r][c] = if (board[r][c] == '#') 'O' else 'X'\n        }\n    }\n}",
+        "gotcha": "Searching from each interior 'O' to see if it escapes is slow and error-prone; start from the border instead and mark cells when enqueuing to avoid duplicates."
+      },
+      {
+        "approach": "Run a multi-source BFS seeded with every 0 cell at distance 0. Each 1 cell gets its distance the first time BFS reaches it, which is guaranteed to be the shortest because BFS expands in layers. Use -1 as the unvisited marker.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    fun updateMatrix(mat: Array<IntArray>): Array<IntArray> {\n        val m = mat.size\n        val n = mat[0].size\n        val dist = Array(m) { IntArray(n) { -1 } }\n        val queue = ArrayDeque<Int>()\n        for (r in 0 until m) for (c in 0 until n) {\n            if (mat[r][c] == 0) {\n                dist[r][c] = 0\n                queue.addLast(r * n + c)\n            }\n        }\n        val dirs = intArrayOf(0, 1, 0, -1, 0)\n        while (queue.isNotEmpty()) {\n            val cell = queue.removeFirst()\n            val r = cell / n\n            val c = cell % n\n            for (d in 0 until 4) {\n                val nr = r + dirs[d]\n                val nc = c + dirs[d + 1]\n                if (nr in 0 until m && nc in 0 until n && dist[nr][nc] == -1) {\n                    dist[nr][nc] = dist[r][c] + 1\n                    queue.addLast(nr * n + nc)\n                }\n            }\n        }\n        return dist\n    }\n}",
+        "gotcha": "Running a separate BFS from every 1 cell is O((mn)^2) and times out; seed the queue with all 0s at once."
+      }
+    ]
+  },
+  "39": {
+    "day": 39,
+    "items": [
+      {
+        "approach": "Model courses as a directed graph with edges pre -> course and count in-degrees. Kahn's algorithm repeatedly removes nodes with in-degree 0. If every course gets removed there is no cycle, so all courses can be finished.",
+        "time": "O(V + E)",
+        "space": "O(V + E)",
+        "code": "class Solution {\n    fun canFinish(numCourses: Int, prerequisites: Array<IntArray>): Boolean {\n        val adj = Array(numCourses) { mutableListOf<Int>() }\n        val indegree = IntArray(numCourses)\n        for ((course, pre) in prerequisites) {\n            adj[pre].add(course)\n            indegree[course]++\n        }\n        val queue = ArrayDeque<Int>()\n        for (i in 0 until numCourses) if (indegree[i] == 0) queue.addLast(i)\n        var taken = 0\n        while (queue.isNotEmpty()) {\n            val cur = queue.removeFirst()\n            taken++\n            for (next in adj[cur]) {\n                if (--indegree[next] == 0) queue.addLast(next)\n            }\n        }\n        return taken == numCourses\n    }\n}",
+        "gotcha": "The pair [a, b] means b must come before a, so the edge is b -> a; reversing it still detects cycles but breaks the ordering in Course Schedule II."
+      },
+      {
+        "approach": "Same Kahn's algorithm as Course Schedule, but record each node as it is dequeued; that dequeue order is a valid topological order. If fewer than numCourses nodes were recorded, a cycle exists and an empty array is returned.",
+        "time": "O(V + E)",
+        "space": "O(V + E)",
+        "code": "class Solution {\n    fun findOrder(numCourses: Int, prerequisites: Array<IntArray>): IntArray {\n        val adj = Array(numCourses) { mutableListOf<Int>() }\n        val indegree = IntArray(numCourses)\n        for ((course, pre) in prerequisites) {\n            adj[pre].add(course)\n            indegree[course]++\n        }\n        val queue = ArrayDeque<Int>()\n        for (i in 0 until numCourses) if (indegree[i] == 0) queue.addLast(i)\n        val order = IntArray(numCourses)\n        var idx = 0\n        while (queue.isNotEmpty()) {\n            val cur = queue.removeFirst()\n            order[idx++] = cur\n            for (next in adj[cur]) {\n                if (--indegree[next] == 0) queue.addLast(next)\n            }\n        }\n        return if (idx == numCourses) order else IntArray(0)\n    }\n}",
+        "gotcha": "Return an empty array when a cycle leaves some courses unprocessed, not a partial order."
+      },
+      {
+        "approach": "Treat each word as a node and words differing by one letter as neighbours, then BFS level by level from beginWord. Generate neighbours by trying all 26 letters at each position and checking a hash set of remaining words. Removing a word from the set when it is enqueued acts as the visited marker.",
+        "time": "O(N * L^2 * 26)",
+        "space": "O(N * L)",
+        "code": "class Solution {\n    fun ladderLength(beginWord: String, endWord: String, wordList: List<String>): Int {\n        val words = wordList.toHashSet()\n        if (endWord !in words) return 0\n        val queue = ArrayDeque<String>()\n        queue.addLast(beginWord)\n        words.remove(beginWord)\n        var steps = 1\n        while (queue.isNotEmpty()) {\n            repeat(queue.size) {\n                val chars = queue.removeFirst().toCharArray()\n                for (i in chars.indices) {\n                    val original = chars[i]\n                    for (ch in 'a'..'z') {\n                        if (ch == original) continue\n                        chars[i] = ch\n                        val next = String(chars)\n                        if (next == endWord) return steps + 1\n                        if (words.remove(next)) queue.addLast(next)\n                    }\n                    chars[i] = original\n                }\n            }\n            steps++\n        }\n        return 0\n    }\n}",
+        "gotcha": "The answer counts words in the sequence, not transformations, and must be 0 when endWord is not in wordList."
+      }
+    ]
   }
 }
