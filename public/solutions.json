@@ -1012,5 +1012,31 @@
         "gotcha": "The answer counts words in the sequence, not transformations, and must be 0 when endWord is not in wordList."
       }
     ]
+  },
+  "40": {
+    "day": 40,
+    "items": [
+      {
+        "approach": "Treat each city as a node in a disjoint-set forest. For every pair (i, j) with isConnected[i][j] == 1, union their sets; each successful union merges two provinces, so decrement a counter that starts at n. Path compression plus union by rank keeps operations nearly constant.",
+        "time": "O(n² · α(n))",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun findCircleNum(isConnected: Array<IntArray>): Int {\n        val n = isConnected.size\n        val parent = IntArray(n) { it }\n        val rank = IntArray(n)\n        fun find(x: Int): Int {\n            var r = x\n            while (parent[r] != r) {\n                parent[r] = parent[parent[r]]\n                r = parent[r]\n            }\n            return r\n        }\n        var count = n\n        for (i in 0 until n) {\n            for (j in i + 1 until n) {\n                if (isConnected[i][j] == 0) continue\n                val a = find(i)\n                val b = find(j)\n                if (a == b) continue\n                when {\n                    rank[a] < rank[b] -> parent[a] = b\n                    rank[a] > rank[b] -> parent[b] = a\n                    else -> { parent[b] = a; rank[a]++ }\n                }\n                count--\n            }\n        }\n        return count\n    }\n}",
+        "gotcha": "Only decrement the province count when the two roots differ, otherwise already-connected pairs get double counted."
+      },
+      {
+        "approach": "Process edges in input order with union-find. The first edge whose endpoints already share a root closes a cycle, and since the tree plus one edge has exactly one cycle, that edge is the last-occurring redundant one. Return it immediately.",
+        "time": "O(n · α(n))",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun findRedundantConnection(edges: Array<IntArray>): IntArray {\n        val parent = IntArray(edges.size + 1) { it }\n        val rank = IntArray(edges.size + 1)\n        fun find(x: Int): Int {\n            var r = x\n            while (parent[r] != r) {\n                parent[r] = parent[parent[r]]\n                r = parent[r]\n            }\n            return r\n        }\n        for (e in edges) {\n            val a = find(e[0])\n            val b = find(e[1])\n            if (a == b) return e\n            when {\n                rank[a] < rank[b] -> parent[a] = b\n                rank[a] > rank[b] -> parent[b] = a\n                else -> { parent[b] = a; rank[a]++ }\n            }\n        }\n        return intArrayOf()\n    }\n}",
+        "gotcha": "Nodes are 1-indexed, so the parent array needs size n + 1 (edges.size + 1), not n."
+      },
+      {
+        "approach": "Union account indices rather than emails: map each email to the first account index that owned it, and union any later account containing that email with that owner. Then group every email under the root of its owner account, sort each group, and prepend the root account's name.",
+        "time": "O(N log N)",
+        "space": "O(N)",
+        "code": "class Solution {\n    fun accountsMerge(accounts: List<List<String>>): List<List<String>> {\n        val parent = IntArray(accounts.size) { it }\n        fun find(x: Int): Int {\n            var r = x\n            while (parent[r] != r) {\n                parent[r] = parent[parent[r]]\n                r = parent[r]\n            }\n            return r\n        }\n        val owner = HashMap<String, Int>()\n        for ((i, acc) in accounts.withIndex()) {\n            for (k in 1 until acc.size) {\n                val j = owner.getOrPut(acc[k]) { i }\n                val a = find(i)\n                val b = find(j)\n                if (a != b) parent[a] = b\n            }\n        }\n        val groups = HashMap<Int, MutableList<String>>()\n        for ((email, i) in owner) {\n            groups.getOrPut(find(i)) { mutableListOf() }.add(email)\n        }\n        return groups.map { (root, emails) -> listOf(accounts[root][0]) + emails.sorted() }\n    }\n}",
+        "gotcha": "Never merge accounts just because they share a name; two different people can have the same name, so only a shared email links accounts."
+      }
+    ]
   }
 }
