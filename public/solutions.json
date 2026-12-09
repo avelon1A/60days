@@ -1038,5 +1038,31 @@
         "gotcha": "Never merge accounts just because they share a name; two different people can have the same name, so only a shared email links accounts."
       }
     ]
+  },
+  "41": {
+    "day": 41,
+    "items": [
+      {
+        "approach": "Classic single-source shortest path with non-negative weights, so use Dijkstra from k. Build an adjacency list, pop the closest unsettled node from a min-heap, and relax its edges. The answer is the largest shortest distance, or -1 if any node is unreachable.",
+        "time": "O(E log V)",
+        "space": "O(V + E)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun networkDelayTime(times: Array<IntArray>, n: Int, k: Int): Int {\n        val graph = Array(n + 1) { mutableListOf<IntArray>() }\n        for ((u, v, w) in times) graph[u].add(intArrayOf(v, w))\n        val dist = IntArray(n + 1) { Int.MAX_VALUE }\n        dist[k] = 0\n        val pq = PriorityQueue<IntArray>(compareBy { it[1] })\n        pq.add(intArrayOf(k, 0))\n        while (pq.isNotEmpty()) {\n            val (u, d) = pq.poll()\n            if (d > dist[u]) continue\n            for ((v, w) in graph[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w\n                    pq.add(intArrayOf(v, d + w))\n                }\n            }\n        }\n        var ans = 0\n        for (i in 1..n) {\n            if (dist[i] == Int.MAX_VALUE) return -1\n            ans = maxOf(ans, dist[i])\n        }\n        return ans\n    }\n}",
+        "gotcha": "Nodes are 1-indexed, so size arrays n + 1 and skip index 0 when taking the max."
+      },
+      {
+        "approach": "At most k stops means at most k + 1 edges, which is exactly what k + 1 rounds of Bellman-Ford compute. Each round relaxes every flight using a copy of the previous round's distances, so a single round never chains two edges together. After the rounds, dist[dst] is the cheapest price using at most k + 1 flights.",
+        "time": "O(k * E)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun findCheapestPrice(n: Int, flights: Array<IntArray>, src: Int, dst: Int, k: Int): Int {\n        var dist = IntArray(n) { Int.MAX_VALUE }\n        dist[src] = 0\n        repeat(k + 1) {\n            val next = dist.copyOf()\n            for ((u, v, w) in flights) {\n                if (dist[u] != Int.MAX_VALUE && dist[u] + w < next[v]) next[v] = dist[u] + w\n            }\n            dist = next\n        }\n        return if (dist[dst] == Int.MAX_VALUE) -1 else dist[dst]\n    }\n}",
+        "gotcha": "Relaxing in place instead of from a copy lets one round use several edges and breaks the stop limit."
+      },
+      {
+        "approach": "A path's cost is its maximum single step, not a sum, but Dijkstra still works because that cost never decreases along a path. Keep the best known effort for each cell in a min-heap keyed by effort, and when moving to a neighbour the new effort is max(current, |height difference|). The first time the bottom-right cell is popped, its effort is the answer.",
+        "time": "O(mn log(mn))",
+        "space": "O(mn)",
+        "code": "import java.util.PriorityQueue\nimport kotlin.math.abs\n\nclass Solution {\n    fun minimumEffortPath(heights: Array<IntArray>): Int {\n        val m = heights.size\n        val n = heights[0].size\n        val effort = Array(m) { IntArray(n) { Int.MAX_VALUE } }\n        effort[0][0] = 0\n        val pq = PriorityQueue<IntArray>(compareBy { it[0] })\n        pq.add(intArrayOf(0, 0, 0))\n        val dirs = intArrayOf(0, 1, 0, -1, 0)\n        while (pq.isNotEmpty()) {\n            val (e, r, c) = pq.poll()\n            if (r == m - 1 && c == n - 1) return e\n            if (e > effort[r][c]) continue\n            for (d in 0 until 4) {\n                val nr = r + dirs[d]\n                val nc = c + dirs[d + 1]\n                if (nr !in 0 until m || nc !in 0 until n) continue\n                val ne = maxOf(e, abs(heights[nr][nc] - heights[r][c]))\n                if (ne < effort[nr][nc]) {\n                    effort[nr][nc] = ne\n                    pq.add(intArrayOf(ne, nr, nc))\n                }\n            }\n        }\n        return 0\n    }\n}",
+        "gotcha": "Adding step costs as a sum instead of taking the max solves a different problem; a 1x1 grid must return 0."
+      }
+    ]
   }
 }
