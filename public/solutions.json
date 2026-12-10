@@ -1064,5 +1064,31 @@
         "gotcha": "Adding step costs as a sum instead of taking the max solves a different problem; a 1x1 grid must return 0."
       }
     ]
+  },
+  "42": {
+    "day": 42,
+    "items": [
+      {
+        "approach": "Treat trust as a directed graph and keep one score per person: +1 for each incoming trust edge, -1 for each outgoing one. The judge trusts nobody and is trusted by everyone else, so their score is exactly n - 1. Any person with that score is the unique judge.",
+        "time": "O(n + t)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun findJudge(n: Int, trust: Array<IntArray>): Int {\n        val score = IntArray(n + 1)\n        for ((a, b) in trust) {\n            score[a]--\n            score[b]++\n        }\n        for (i in 1..n) if (score[i] == n - 1) return i\n        return -1\n    }\n}",
+        "gotcha": "With n = 1 and no trust edges the single person is the judge, which the score check (0 == n - 1) handles naturally."
+      },
+      {
+        "approach": "The points form a complete graph whose edge weights are Manhattan distances, so we need its minimum spanning tree. Dense Prim's without a heap is ideal: keep the cheapest known distance from the tree to every outside point, repeatedly add the closest one, and relax all others from it. This avoids building all n^2 edges up front.",
+        "time": "O(n^2)",
+        "space": "O(n)",
+        "code": "import kotlin.math.abs\n\nclass Solution {\n    fun minCostConnectPoints(points: Array<IntArray>): Int {\n        val n = points.size\n        val dist = IntArray(n) { Int.MAX_VALUE }\n        val inTree = BooleanArray(n)\n        dist[0] = 0\n        var total = 0\n        repeat(n) {\n            var u = -1\n            for (i in 0 until n) if (!inTree[i] && (u == -1 || dist[i] < dist[u])) u = i\n            inTree[u] = true\n            total += dist[u]\n            for (v in 0 until n) {\n                if (inTree[v]) continue\n                val d = abs(points[u][0] - points[v][0]) + abs(points[u][1] - points[v][1])\n                if (d < dist[v]) dist[v] = d\n            }\n        }\n        return total\n    }\n}",
+        "gotcha": "Using Kruskal with all n^2 edges sorted works but costs O(n^2 log n) time and O(n^2) memory, which is much slower for n = 1000."
+      },
+      {
+        "approach": "The answer is the minimum over all paths of the maximum elevation along the path (a bottleneck path). Run Dijkstra where a path's cost is the max cell height seen so far, always expanding the cell with the smallest such cost from a min-heap. The first time the bottom-right cell is popped, its cost is the earliest time you can reach it. Binary search on time plus BFS is an equally valid alternative.",
+        "time": "O(n^2 log n)",
+        "space": "O(n^2)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun swimInWater(grid: Array<IntArray>): Int {\n        val n = grid.size\n        val seen = Array(n) { BooleanArray(n) }\n        val pq = PriorityQueue<IntArray>(compareBy { it[0] })\n        val dirs = intArrayOf(0, 1, 0, -1, 0)\n        pq.add(intArrayOf(grid[0][0], 0, 0))\n        seen[0][0] = true\n        while (pq.isNotEmpty()) {\n            val (t, r, c) = pq.poll()\n            if (r == n - 1 && c == n - 1) return t\n            for (k in 0 until 4) {\n                val nr = r + dirs[k]\n                val nc = c + dirs[k + 1]\n                if (nr in 0 until n && nc in 0 until n && !seen[nr][nc]) {\n                    seen[nr][nc] = true\n                    pq.add(intArrayOf(maxOf(t, grid[nr][nc]), nr, nc))\n                }\n            }\n        }\n        return -1\n    }\n}",
+        "gotcha": "The start cell's own elevation counts, so initialise the cost with grid[0][0] rather than 0."
+      }
+    ]
   }
 }
