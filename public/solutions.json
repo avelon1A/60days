@@ -1090,5 +1090,31 @@
         "gotcha": "The start cell's own elevation counts, so initialise the cost with grid[0][0] rather than 0."
       }
     ]
+  },
+  "43": {
+    "day": 43,
+    "items": [
+      {
+        "approach": "Backtrack over the array, and at every recursion level record the current path as a subset. From index start, try each next element, recurse with i + 1 so each element is used at most once and order is fixed, then undo the choice. This builds all 2^n subsets without duplicates.",
+        "time": "O(n * 2^n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun subsets(nums: IntArray): List<List<Int>> {\n        val result = mutableListOf<List<Int>>()\n        val path = mutableListOf<Int>()\n        fun backtrack(start: Int) {\n            result.add(path.toList())\n            for (i in start until nums.size) {\n                path.add(nums[i])\n                backtrack(i + 1)\n                path.removeAt(path.lastIndex)\n            }\n        }\n        backtrack(0)\n        return result\n    }\n}",
+        "gotcha": "Adding path itself instead of a copy (path.toList()) leaves every result entry pointing to the same, finally empty, list."
+      },
+      {
+        "approach": "Build permutations position by position with backtracking. Keep a used array; at each level try every unused element, mark it, recurse, then unmark and remove it. When the path length equals n, record a copy.",
+        "time": "O(n * n!)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun permute(nums: IntArray): List<List<Int>> {\n        val result = mutableListOf<List<Int>>()\n        val path = mutableListOf<Int>()\n        val used = BooleanArray(nums.size)\n        fun backtrack() {\n            if (path.size == nums.size) {\n                result.add(path.toList())\n                return\n            }\n            for (i in nums.indices) {\n                if (used[i]) continue\n                used[i] = true\n                path.add(nums[i])\n                backtrack()\n                path.removeAt(path.lastIndex)\n                used[i] = false\n            }\n        }\n        backtrack()\n        return result\n    }\n}",
+        "gotcha": "Forgetting to reset used[i] after the recursive call blocks that element from every later branch, producing too few permutations."
+      },
+      {
+        "approach": "Sort the candidates, then backtrack with a remaining target. Recurse with the same index i because each number may be reused, which also keeps combinations non-decreasing and avoids duplicates. Since the array is sorted, stop the loop as soon as a candidate exceeds the remaining target.",
+        "time": "O(n^(T/m)) where T is target and m the smallest candidate",
+        "space": "O(T/m)",
+        "code": "class Solution {\n    fun combinationSum(candidates: IntArray, target: Int): List<List<Int>> {\n        candidates.sort()\n        val result = mutableListOf<List<Int>>()\n        val path = mutableListOf<Int>()\n        fun backtrack(start: Int, remaining: Int) {\n            if (remaining == 0) {\n                result.add(path.toList())\n                return\n            }\n            for (i in start until candidates.size) {\n                if (candidates[i] > remaining) break\n                path.add(candidates[i])\n                backtrack(i, remaining - candidates[i])\n                path.removeAt(path.lastIndex)\n            }\n        }\n        backtrack(0, target)\n        return result\n    }\n}",
+        "gotcha": "Recursing from index 0 instead of i generates the same combination in different orders, e.g. [2,3,2] and [2,2,3]."
+      }
+    ]
   }
 }
