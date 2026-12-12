@@ -1116,5 +1116,31 @@
         "gotcha": "Recursing from index 0 instead of i generates the same combination in different orders, e.g. [2,3,2] and [2,2,3]."
       }
     ]
+  },
+  "44": {
+    "day": 44,
+    "items": [
+      {
+        "approach": "Map each digit to its letters and build combinations with backtracking. At each depth pick one letter for the current digit, recurse to the next digit, then undo the choice. When the depth equals the number of digits, record the built string.",
+        "time": "O(4^n * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    private val keys = arrayOf(\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\")\n\n    fun letterCombinations(digits: String): List<String> {\n        if (digits.isEmpty()) return emptyList()\n        val result = mutableListOf<String>()\n        val sb = StringBuilder()\n        fun backtrack(i: Int) {\n            if (i == digits.length) {\n                result.add(sb.toString())\n                return\n            }\n            for (c in keys[digits[i] - '0']) {\n                sb.append(c)\n                backtrack(i + 1)\n                sb.deleteCharAt(sb.length - 1)\n            }\n        }\n        backtrack(0)\n        return result\n    }\n}",
+        "gotcha": "An empty input must return an empty list, not a list containing one empty string."
+      },
+      {
+        "approach": "Build the string one character at a time while tracking how many open and close parentheses are used. Add '(' only while open < n, and add ')' only while close < open, which keeps every prefix valid. A string of length 2n built this way is always well-formed.",
+        "time": "O(4^n / sqrt(n))",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun generateParenthesis(n: Int): List<String> {\n        val result = mutableListOf<String>()\n        val sb = StringBuilder()\n        fun backtrack(open: Int, close: Int) {\n            if (sb.length == 2 * n) {\n                result.add(sb.toString())\n                return\n            }\n            if (open < n) {\n                sb.append('(')\n                backtrack(open + 1, close)\n                sb.deleteCharAt(sb.length - 1)\n            }\n            if (close < open) {\n                sb.append(')')\n                backtrack(open, close + 1)\n                sb.deleteCharAt(sb.length - 1)\n            }\n        }\n        backtrack(0, 0)\n        return result\n    }\n}",
+        "gotcha": "Allowing ')' when close < n instead of close < open produces invalid strings like \")(\"."
+      },
+      {
+        "approach": "Start a DFS from every cell that matches the first letter. Each step moves to one of four neighbours that matches the next letter, marking the current cell as visited by overwriting it temporarily. Restore the cell after exploring so other paths can reuse it.",
+        "time": "O(m * n * 3^L)",
+        "space": "O(L)",
+        "code": "class Solution {\n    fun exist(board: Array<CharArray>, word: String): Boolean {\n        val m = board.size\n        val n = board[0].size\n        fun dfs(r: Int, c: Int, i: Int): Boolean {\n            if (i == word.length) return true\n            if (r < 0 || c < 0 || r >= m || c >= n || board[r][c] != word[i]) return false\n            val saved = board[r][c]\n            board[r][c] = '#'\n            val found = dfs(r + 1, c, i + 1) || dfs(r - 1, c, i + 1) ||\n                dfs(r, c + 1, i + 1) || dfs(r, c - 1, i + 1)\n            board[r][c] = saved\n            return found\n        }\n        for (r in 0 until m) {\n            for (c in 0 until n) {\n                if (dfs(r, c, 0)) return true\n            }\n        }\n        return false\n    }\n}",
+        "gotcha": "Forgetting to restore the cell after the DFS leaves it marked and breaks searches from other starting cells."
+      }
+    ]
   }
 }
