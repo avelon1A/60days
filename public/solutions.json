@@ -1142,5 +1142,31 @@
         "gotcha": "Forgetting to restore the cell after the DFS leaves it marked and breaks searches from other starting cells."
       }
     ]
+  },
+  "45": {
+    "day": 45,
+    "items": [
+      {
+        "approach": "Sort the array so duplicates sit next to each other. Run a backtracking DFS that records the current subset at every node, then tries each later element as the next pick. Skip an element when it equals the previous one at the same recursion level, so each distinct subset is built only once.",
+        "time": "O(n * 2^n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun subsetsWithDup(nums: IntArray): List<List<Int>> {\n        nums.sort()\n        val res = mutableListOf<List<Int>>()\n        val cur = mutableListOf<Int>()\n        fun dfs(start: Int) {\n            res.add(cur.toList())\n            for (i in start until nums.size) {\n                if (i > start && nums[i] == nums[i - 1]) continue\n                cur.add(nums[i])\n                dfs(i + 1)\n                cur.removeAt(cur.size - 1)\n            }\n        }\n        dfs(0)\n        return res\n    }\n}",
+        "gotcha": "The duplicate check must be i > start, not i > 0, otherwise valid subsets like [2,2] are skipped."
+      },
+      {
+        "approach": "Precompute a table pal[i][j] telling whether s[i..j] is a palindrome, filling it from the end so pal[i+1][j-1] is ready. Then backtrack: from each start index, try every end index whose substring is a palindrome, add it, and recurse from end+1. When start reaches the string length, the current list is a full partition.",
+        "time": "O(n * 2^n)",
+        "space": "O(n^2)",
+        "code": "class Solution {\n    fun partition(s: String): List<List<String>> {\n        val n = s.length\n        val pal = Array(n) { BooleanArray(n) }\n        for (i in n - 1 downTo 0) for (j in i until n)\n            pal[i][j] = s[i] == s[j] && (j - i < 2 || pal[i + 1][j - 1])\n        val res = mutableListOf<List<String>>()\n        val cur = mutableListOf<String>()\n        fun dfs(start: Int) {\n            if (start == n) { res.add(cur.toList()); return }\n            for (end in start until n) {\n                if (!pal[start][end]) continue\n                cur.add(s.substring(start, end + 1))\n                dfs(end + 1)\n                cur.removeAt(cur.size - 1)\n            }\n        }\n        dfs(0)\n        return res\n    }\n}",
+        "gotcha": "Add a copy of cur (cur.toList()) to the result, not the mutable list itself, or every entry ends up empty after backtracking."
+      },
+      {
+        "approach": "Place one queen per row with backtracking. Track used columns and both diagonals in boolean arrays: cells on the same anti-diagonal share r + c, and cells on the same main diagonal share r - c (offset by n to stay non-negative). This makes each safety check O(1); when all rows are filled, build the board strings from the recorded column per row.",
+        "time": "O(n!)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun solveNQueens(n: Int): List<List<String>> {\n        val res = mutableListOf<List<String>>()\n        val cols = BooleanArray(n)\n        val d1 = BooleanArray(2 * n)\n        val d2 = BooleanArray(2 * n)\n        val pos = IntArray(n)\n        fun dfs(r: Int) {\n            if (r == n) {\n                res.add(pos.map { c -> CharArray(n) { if (it == c) 'Q' else '.' }.concatToString() })\n                return\n            }\n            for (c in 0 until n) {\n                if (cols[c] || d1[r + c] || d2[r - c + n]) continue\n                pos[r] = c\n                cols[c] = true; d1[r + c] = true; d2[r - c + n] = true\n                dfs(r + 1)\n                cols[c] = false; d1[r + c] = false; d2[r - c + n] = false\n            }\n        }\n        dfs(0)\n        return res\n    }\n}",
+        "gotcha": "r - c can be negative, so offset the main-diagonal index by n before using it as an array index."
+      }
+    ]
   }
 }
