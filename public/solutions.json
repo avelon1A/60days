@@ -1168,5 +1168,31 @@
         "gotcha": "r - c can be negative, so offset the main-diagonal index by n before using it as an array index."
       }
     ]
+  },
+  "46": {
+    "day": 46,
+    "items": [
+      {
+        "approach": "The number of ways to reach step i is the sum of ways to reach steps i-1 and i-2, which is the Fibonacci recurrence. Only the last two values are needed, so roll two variables forward instead of keeping an array.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun climbStairs(n: Int): Int {\n        var prev = 1\n        var curr = 1\n        repeat(n - 1) {\n            val next = prev + curr\n            prev = curr\n            curr = next\n        }\n        return curr\n    }\n}",
+        "gotcha": "Plain recursion without memoization is exponential and times out for n near 45."
+      },
+      {
+        "approach": "At each house choose the better of skipping it (best up to the previous house) or robbing it (its value plus best up to two houses back). Keep just two running values for those states.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun rob(nums: IntArray): Int {\n        var prev = 0\n        var curr = 0\n        for (x in nums) {\n            val next = maxOf(curr, prev + x)\n            prev = curr\n            curr = next\n        }\n        return curr\n    }\n}",
+        "gotcha": "Greedily taking every other house (odd or even indices) fails on inputs like [2,1,1,2]."
+      },
+      {
+        "approach": "Houses form a circle, so the first and last cannot both be robbed. Run the linear House Robber on houses 0..n-2 and on houses 1..n-1 and take the maximum. A single house is a special case.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun rob(nums: IntArray): Int {\n        if (nums.size == 1) return nums[0]\n        return maxOf(robRange(nums, 0, nums.size - 2), robRange(nums, 1, nums.size - 1))\n    }\n\n    private fun robRange(nums: IntArray, from: Int, to: Int): Int {\n        var prev = 0\n        var curr = 0\n        for (i in from..to) {\n            val next = maxOf(curr, prev + nums[i])\n            prev = curr\n            curr = next\n        }\n        return curr\n    }\n}",
+        "gotcha": "With one house both ranges are empty and return 0, so n == 1 must return nums[0] directly."
+      }
+    ]
   }
 }
