@@ -1194,5 +1194,31 @@
         "gotcha": "With one house both ranges are empty and return 0, so n == 1 must return nums[0] directly."
       }
     ]
+  },
+  "47": {
+    "day": 47,
+    "items": [
+      {
+        "approach": "Let dp[i] be the minimum cost to stand on step i. You reach step i from i-1 or i-2, paying the cost of the step you leave. Only the last two values are needed, so keep two rolling variables. The answer is the cost to reach index n, the top past the last step.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun minCostClimbingStairs(cost: IntArray): Int {\n        var prev2 = 0\n        var prev1 = 0\n        for (i in 2..cost.size) {\n            val cur = minOf(prev1 + cost[i - 1], prev2 + cost[i - 2])\n            prev2 = prev1\n            prev1 = cur\n        }\n        return prev1\n    }\n}",
+        "gotcha": "The top is one past the last index, so iterate up to cost.size, not cost.size - 1."
+      },
+      {
+        "approach": "Bottom-up unbounded knapsack: dp[a] is the fewest coins summing to amount a. Initialise dp[0] = 0 and everything else to a sentinel larger than any real answer (amount + 1). For each amount, try every coin and take the best dp[a - coin] + 1. If dp[amount] is still the sentinel, the amount is unreachable.",
+        "time": "O(amount * n)",
+        "space": "O(amount)",
+        "code": "class Solution {\n    fun coinChange(coins: IntArray, amount: Int): Int {\n        val dp = IntArray(amount + 1) { amount + 1 }\n        dp[0] = 0\n        for (a in 1..amount) {\n            for (coin in coins) {\n                if (coin <= a) dp[a] = minOf(dp[a], dp[a - coin] + 1)\n            }\n        }\n        return if (dp[amount] > amount) -1 else dp[amount]\n    }\n}",
+        "gotcha": "Using Int.MAX_VALUE as the sentinel overflows when you add 1, so use amount + 1 instead."
+      },
+      {
+        "approach": "Let dp[i] be the number of ways to decode the first i characters. A single digit s[i-1] adds dp[i-1] if it is not '0'. A two-digit number s[i-2..i-1] between 10 and 26 adds dp[i-2]. Only two previous values are needed, so roll them in variables.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun numDecodings(s: String): Int {\n        if (s.isEmpty() || s[0] == '0') return 0\n        var prev2 = 1\n        var prev1 = 1\n        for (i in 2..s.length) {\n            var cur = 0\n            if (s[i - 1] != '0') cur += prev1\n            val two = (s[i - 2] - '0') * 10 + (s[i - 1] - '0')\n            if (two in 10..26) cur += prev2\n            prev2 = prev1\n            prev1 = cur\n        }\n        return prev1\n    }\n}",
+        "gotcha": "A '0' cannot stand alone and \"06\" is not a valid two-digit code, so a leading or isolated zero yields 0 ways."
+      }
+    ]
   }
 }
