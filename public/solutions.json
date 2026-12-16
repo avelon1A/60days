@@ -1220,5 +1220,31 @@
         "gotcha": "A '0' cannot stand alone and \"06\" is not a valid two-digit code, so a leading or isolated zero yields 0 ways."
       }
     ]
+  },
+  "48": {
+    "day": 48,
+    "items": [
+      {
+        "approach": "Patience sorting: keep an array tails where tails[i] is the smallest possible tail of an increasing subsequence of length i+1. For each number, binary search the first tail >= it and replace it, or append if none. The array stays sorted, and its final size is the LIS length.",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun lengthOfLIS(nums: IntArray): Int {\n        val tails = IntArray(nums.size)\n        var size = 0\n        for (x in nums) {\n            var lo = 0\n            var hi = size\n            while (lo < hi) {\n                val mid = (lo + hi) ushr 1\n                if (tails[mid] < x) lo = mid + 1 else hi = mid\n            }\n            tails[lo] = x\n            if (lo == size) size++\n        }\n        return size\n    }\n}",
+        "gotcha": "Search for the first tail >= x (lower bound), not > x, or equal values would wrongly extend a strictly increasing subsequence."
+      },
+      {
+        "approach": "dp[i] is true when the prefix s[0, i) can be segmented. dp[0] is true; for each end i, check every start j where dp[j] is true and s[j, i) is in the dictionary. Put the words in a hash set and only try lengths up to the longest word to prune.",
+        "time": "O(n * L)",
+        "space": "O(n + total dictionary chars)",
+        "code": "class Solution {\n    fun wordBreak(s: String, wordDict: List<String>): Boolean {\n        val words = wordDict.toHashSet()\n        val maxLen = wordDict.maxOf { it.length }\n        val dp = BooleanArray(s.length + 1)\n        dp[0] = true\n        for (i in 1..s.length) {\n            for (j in i - 1 downTo maxOf(0, i - maxLen)) {\n                if (dp[j] && s.substring(j, i) in words) {\n                    dp[i] = true\n                    break\n                }\n            }\n        }\n        return dp[s.length]\n    }\n}",
+        "gotcha": "A greedy longest-match split fails (e.g. \"aaaaaaa\" with [\"aaaa\",\"aaa\"]); you must consider every valid split point."
+      },
+      {
+        "approach": "Track both the maximum and minimum product of a subarray ending at the current index, since a negative number turns the smallest product into the largest. At each step the new max and min come from the number itself, max*x, or min*x. The answer is the best max seen.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun maxProduct(nums: IntArray): Int {\n        var curMax = nums[0]\n        var curMin = nums[0]\n        var best = nums[0]\n        for (i in 1 until nums.size) {\n            val x = nums[i]\n            val a = curMax * x\n            val b = curMin * x\n            curMax = maxOf(x, a, b)\n            curMin = minOf(x, a, b)\n            best = maxOf(best, curMax)\n        }\n        return best\n    }\n}",
+        "gotcha": "Updating curMax before computing curMin with the already-overwritten value gives wrong results; compute both products from the old values first."
+      }
+    ]
   }
 }
