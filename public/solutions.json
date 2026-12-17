@@ -1246,5 +1246,31 @@
         "gotcha": "Updating curMax before computing curMin with the already-overwritten value gives wrong results; compute both products from the old values first."
       }
     ]
+  },
+  "49": {
+    "day": 49,
+    "items": [
+      {
+        "approach": "Each cell's path count is the sum of the cell above and the cell to the left. Since each row only depends on the previous row, keep a single 1D array of size n initialised to 1 and, for every subsequent row, add the left neighbour into each cell in place.",
+        "time": "O(m * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun uniquePaths(m: Int, n: Int): Int {\n        val dp = IntArray(n) { 1 }\n        for (i in 1 until m) {\n            for (j in 1 until n) {\n                dp[j] += dp[j - 1]\n            }\n        }\n        return dp[n - 1]\n    }\n}",
+        "gotcha": "Computing the combinatorial formula C(m+n-2, m-1) with Int factorials overflows quickly, so use DP or multiply/divide incrementally with Long."
+      },
+      {
+        "approach": "Let dp[i][j] be the LCS length of the first i chars of text1 and first j chars of text2. If the chars match, dp[i][j] = dp[i-1][j-1] + 1; otherwise take the max of dropping one char from either string. Only the previous row is needed, so two rolling arrays suffice.",
+        "time": "O(m * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun longestCommonSubsequence(text1: String, text2: String): Int {\n        val n = text2.length\n        var prev = IntArray(n + 1)\n        var curr = IntArray(n + 1)\n        for (i in 1..text1.length) {\n            for (j in 1..n) {\n                curr[j] = if (text1[i - 1] == text2[j - 1]) prev[j - 1] + 1\n                else maxOf(prev[j], curr[j - 1])\n            }\n            val tmp = prev\n            prev = curr\n            curr = tmp\n        }\n        return prev[n]\n    }\n}",
+        "gotcha": "With a single 1D array you must save the diagonal value dp[j-1] from the previous row before overwriting it, or matches read the wrong value."
+      },
+      {
+        "approach": "The array can be split into two equal halves only if the total sum is even and some subset sums to total / 2. This is 0/1 knapsack: keep a boolean array reachable[s] and, for each number, iterate s from target down to the number so each element is used at most once.",
+        "time": "O(n * sum)",
+        "space": "O(sum)",
+        "code": "class Solution {\n    fun canPartition(nums: IntArray): Boolean {\n        val total = nums.sum()\n        if (total % 2 != 0) return false\n        val target = total / 2\n        val reachable = BooleanArray(target + 1)\n        reachable[0] = true\n        for (num in nums) {\n            for (s in target downTo num) {\n                if (reachable[s - num]) reachable[s] = true\n            }\n            if (reachable[target]) return true\n        }\n        return reachable[target]\n    }\n}",
+        "gotcha": "Iterating the sum upward instead of downward lets the same number be reused multiple times, turning it into an unbounded knapsack and giving false positives."
+      }
+    ]
   }
 }
