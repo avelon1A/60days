@@ -1272,5 +1272,31 @@
         "gotcha": "Iterating the sum upward instead of downward lets the same number be reused multiple times, turning it into an unbounded knapsack and giving false positives."
       }
     ]
+  },
+  "50": {
+    "day": 50,
+    "items": [
+      {
+        "approach": "Each cell can only be reached from the cell above or the cell to the left, so the cheapest path to it is its own value plus the smaller of those two. Fill a single row array left to right, top to bottom: dp[j] still holds the value from the row above, and dp[j-1] holds the cell to the left in the current row.",
+        "time": "O(m*n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun minPathSum(grid: Array<IntArray>): Int {\n        val n = grid[0].size\n        val dp = IntArray(n)\n        for (i in grid.indices) {\n            for (j in 0 until n) {\n                dp[j] = grid[i][j] + when {\n                    i == 0 && j == 0 -> 0\n                    i == 0 -> dp[j - 1]\n                    j == 0 -> dp[j]\n                    else -> minOf(dp[j], dp[j - 1])\n                }\n            }\n        }\n        return dp[n - 1]\n    }\n}",
+        "gotcha": "The first row and first column have only one way in, so do not take a min with an unset or zero neighbour there."
+      },
+      {
+        "approach": "This is an unbounded knapsack that counts combinations. dp[a] is the number of ways to make amount a, with dp[0] = 1. Loop over coins in the outer loop and amounts in increasing order in the inner loop, adding dp[a - coin], so each combination is counted once no matter the order of coins.",
+        "time": "O(n * amount)",
+        "space": "O(amount)",
+        "code": "class Solution {\n    fun change(amount: Int, coins: IntArray): Int {\n        val dp = IntArray(amount + 1)\n        dp[0] = 1\n        for (coin in coins) {\n            for (a in coin..amount) {\n                dp[a] += dp[a - coin]\n            }\n        }\n        return dp[amount]\n    }\n}",
+        "gotcha": "Putting amounts in the outer loop and coins in the inner loop counts permutations, not combinations, so 1+2 and 2+1 are counted twice."
+      },
+      {
+        "approach": "dp[i][j] is the minimum number of edits to turn the first i characters of word1 into the first j characters of word2. If the characters match, take dp[i-1][j-1]. Otherwise take 1 plus the smallest of replace (dp[i-1][j-1]), delete (dp[i-1][j]) and insert (dp[i][j-1]). Keep one row and a saved diagonal value to use O(n) space.",
+        "time": "O(m*n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun minDistance(word1: String, word2: String): Int {\n        val m = word1.length\n        val n = word2.length\n        val dp = IntArray(n + 1) { it }\n        for (i in 1..m) {\n            var diag = dp[0]\n            dp[0] = i\n            for (j in 1..n) {\n                val up = dp[j]\n                dp[j] = if (word1[i - 1] == word2[j - 1]) diag\n                else 1 + minOf(diag, up, dp[j - 1])\n                diag = up\n            }\n        }\n        return dp[n]\n    }\n}",
+        "gotcha": "Each row must start at dp[0] = i (i deletions), and the diagonal must be saved before dp[j] is overwritten."
+      }
+    ]
   }
 }
