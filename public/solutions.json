@@ -1298,5 +1298,83 @@
         "gotcha": "Each row must start at dp[0] = i (i deletions), and the diagonal must be saved before dp[j] is overwritten."
       }
     ]
+  },
+  "51": {
+    "day": 51,
+    "items": [
+      {
+        "approach": "Split the numbers into a plus set P and a minus set N. Then sum(P) - sum(N) = target and sum(P) + sum(N) = total, so sum(P) = (total + target) / 2. The problem becomes counting subsets with that sum, a 0/1 knapsack count done with a 1D array iterated backwards.",
+        "time": "O(n * s)",
+        "space": "O(s)",
+        "code": "class Solution {\n    fun findTargetSumWays(nums: IntArray, target: Int): Int {\n        val total = nums.sum()\n        if (kotlin.math.abs(target) > total || (total + target) % 2 != 0) return 0\n        val s = (total + target) / 2\n        val dp = IntArray(s + 1)\n        dp[0] = 1\n        for (n in nums) {\n            for (j in s downTo n) dp[j] += dp[j - n]\n        }\n        return dp[s]\n    }\n}",
+        "gotcha": "Zeros in nums double the count, so the inner loop must go down to n inclusive (including j = 0 when n = 0) rather than stopping early."
+      },
+      {
+        "approach": "Track three states per day: holding a stock, just sold today, and resting with no stock (free to buy). Buying is only allowed from the rest state, which enforces the one-day cooldown after a sale. Update all three from the previous day's values each step.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun maxProfit(prices: IntArray): Int {\n        var hold = Int.MIN_VALUE / 2\n        var sold = 0\n        var rest = 0\n        for (p in prices) {\n            val prevSold = sold\n            sold = hold + p\n            hold = maxOf(hold, rest - p)\n            rest = maxOf(rest, prevSold)\n        }\n        return maxOf(sold, rest)\n    }\n}",
+        "gotcha": "Updating rest with the new sold instead of the previous day's sold lets you buy the day right after selling, which breaks the cooldown."
+      },
+      {
+        "approach": "Run a DFS from every cell, moving only to strictly larger neighbours, and memoise the longest path starting at each cell. Strictly increasing moves make the graph a DAG, so no visited set is needed and each cell is computed once.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    private val dirs = intArrayOf(0, 1, 0, -1, 0)\n\n    fun longestIncreasingPath(matrix: Array<IntArray>): Int {\n        val m = matrix.size\n        val n = matrix[0].size\n        val memo = Array(m) { IntArray(n) }\n        var best = 0\n        for (i in 0 until m) for (j in 0 until n) best = maxOf(best, dfs(matrix, memo, i, j))\n        return best\n    }\n\n    private fun dfs(a: Array<IntArray>, memo: Array<IntArray>, i: Int, j: Int): Int {\n        if (memo[i][j] != 0) return memo[i][j]\n        var len = 1\n        for (d in 0 until 4) {\n            val x = i + dirs[d]\n            val y = j + dirs[d + 1]\n            if (x in a.indices && y in a[0].indices && a[x][y] > a[i][j]) {\n                len = maxOf(len, 1 + dfs(a, memo, x, y))\n            }\n        }\n        memo[i][j] = len\n        return len\n    }\n}",
+        "gotcha": "Without memoisation the DFS is exponential and times out on large grids."
+      }
+    ]
+  },
+  "52": {
+    "day": 52,
+    "items": [
+      {
+        "approach": "Every palindrome has a centre, either a single character or the gap between two characters. Expand outwards from each of the 2n - 1 centres while the ends match, counting one palindrome per successful expansion.",
+        "time": "O(n^2)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun countSubstrings(s: String): Int {\n        var count = 0\n        for (c in 0 until 2 * s.length - 1) {\n            var l = c / 2\n            var r = l + c % 2\n            while (l >= 0 && r < s.length && s[l] == s[r]) {\n                count++\n                l--\n                r++\n            }\n        }\n        return count\n    }\n}",
+        "gotcha": "Expanding only from single-character centres misses every even-length palindrome such as \"aa\"."
+      },
+      {
+        "approach": "dp[i][j] is true when the first i chars of s1 and the first j chars of s2 can interleave into the first i + j chars of s3. Each cell comes from taking s3's next char from s1 (dp[i-1][j]) or from s2 (dp[i][j-1]). A single row over s2 is enough.",
+        "time": "O(m * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun isInterleave(s1: String, s2: String, s3: String): Boolean {\n        val m = s1.length\n        val n = s2.length\n        if (m + n != s3.length) return false\n        val dp = BooleanArray(n + 1)\n        dp[0] = true\n        for (j in 1..n) dp[j] = dp[j - 1] && s2[j - 1] == s3[j - 1]\n        for (i in 1..m) {\n            dp[0] = dp[0] && s1[i - 1] == s3[i - 1]\n            for (j in 1..n) {\n                dp[j] = (dp[j] && s1[i - 1] == s3[i + j - 1]) ||\n                    (dp[j - 1] && s2[j - 1] == s3[i + j - 1])\n            }\n        }\n        return dp[n]\n    }\n}",
+        "gotcha": "Check the length condition first, or a too-long or too-short s3 can index out of bounds or return a wrong true."
+      },
+      {
+        "approach": "Pad the array with 1 on both ends and think of k as the last balloon burst in the open interval (l, r). When k is last, its neighbours are exactly l and r, so the coins are a[l]*a[k]*a[r] plus the best of the two independent sub-intervals. Fill dp by increasing interval length.",
+        "time": "O(n^3)",
+        "space": "O(n^2)",
+        "code": "class Solution {\n    fun maxCoins(nums: IntArray): Int {\n        val n = nums.size + 2\n        val a = IntArray(n)\n        a[0] = 1\n        a[n - 1] = 1\n        for (i in nums.indices) a[i + 1] = nums[i]\n        val dp = Array(n) { IntArray(n) }\n        for (len in 2 until n) {\n            for (l in 0 until n - len) {\n                val r = l + len\n                for (k in l + 1 until r) {\n                    dp[l][r] = maxOf(dp[l][r], dp[l][k] + dp[k][r] + a[l] * a[k] * a[r])\n                }\n            }\n        }\n        return dp[0][n - 1]\n    }\n}",
+        "gotcha": "Choosing k as the first balloon burst fails because its neighbours change afterwards; it must be the last one burst in the interval."
+      }
+    ]
+  },
+  "53": {
+    "day": 53,
+    "items": [
+      {
+        "approach": "dp[i][j] is the side of the largest all-ones square whose bottom-right corner is (i, j). It equals 1 plus the minimum of the top, left and top-left neighbours. Keep one row plus a saved diagonal value to use O(n) space.",
+        "time": "O(m * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun maximalSquare(matrix: Array<CharArray>): Int {\n        val n = matrix[0].size\n        val dp = IntArray(n + 1)\n        var best = 0\n        for (row in matrix) {\n            var prev = 0\n            for (j in 1..n) {\n                val temp = dp[j]\n                dp[j] = if (row[j - 1] == '1') minOf(dp[j], dp[j - 1], prev) + 1 else 0\n                best = maxOf(best, dp[j])\n                prev = temp\n            }\n        }\n        return best * best\n    }\n}",
+        "gotcha": "The answer is the area, so return the side squared, not the side length."
+      },
+      {
+        "approach": "dp[j] counts the ways the first j chars of t appear as a subsequence of the prefix of s processed so far. For each char of s, walk j backwards and add dp[j-1] when s[i] equals t[j-1], since that char may be used or skipped. The backward loop keeps each char of s used at most once per match.",
+        "time": "O(m * n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun numDistinct(s: String, t: String): Int {\n        val n = t.length\n        val dp = IntArray(n + 1)\n        dp[0] = 1\n        for (c in s) {\n            for (j in n downTo 1) {\n                if (c == t[j - 1]) dp[j] += dp[j - 1]\n            }\n        }\n        return dp[n]\n    }\n}",
+        "gotcha": "Iterating j forwards reuses the same char of s for two positions of t; it must go from n down to 1."
+      },
+      {
+        "approach": "dp[i][j] is true when s from index i matches p from index j, filled from the end backwards. If p[j+1] is '*', either skip the x* pair (dp[i][j+2]) or, when the current chars match, consume one char of s and stay on the same pattern (dp[i+1][j]). Otherwise the current chars must match and both advance.",
+        "time": "O(m * n)",
+        "space": "O(m * n)",
+        "code": "class Solution {\n    fun isMatch(s: String, p: String): Boolean {\n        val m = s.length\n        val n = p.length\n        val dp = Array(m + 1) { BooleanArray(n + 1) }\n        dp[m][n] = true\n        for (i in m downTo 0) {\n            for (j in n - 1 downTo 0) {\n                val first = i < m && (p[j] == s[i] || p[j] == '.')\n                dp[i][j] = if (j + 1 < n && p[j + 1] == '*') {\n                    dp[i][j + 2] || (first && dp[i + 1][j])\n                } else {\n                    first && dp[i + 1][j + 1]\n                }\n            }\n        }\n        return dp[0][0]\n    }\n}",
+        "gotcha": "The i loop must include i = m (empty remaining s) so patterns like \"a*b*\" can still match an empty string."
+      }
+    ]
   }
 }
