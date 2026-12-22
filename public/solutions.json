@@ -1376,5 +1376,31 @@
         "gotcha": "The i loop must include i = m (empty remaining s) so patterns like \"a*b*\" can still match an empty string."
       }
     ]
+  },
+  "54": {
+    "day": 54,
+    "items": [
+      {
+        "approach": "Each trie node holds an array of 26 child pointers and an end-of-word flag. Insert walks the characters, creating missing children, then marks the last node. Search and startsWith share one walk helper; search also requires the end flag on the final node.",
+        "time": "O(L) per operation",
+        "space": "O(total characters inserted)",
+        "code": "class Trie {\n    private class Node {\n        val next = arrayOfNulls<Node>(26)\n        var isEnd = false\n    }\n\n    private val root = Node()\n\n    fun insert(word: String) {\n        var node = root\n        for (c in word) {\n            val i = c - 'a'\n            node = node.next[i] ?: Node().also { node.next[i] = it }\n        }\n        node.isEnd = true\n    }\n\n    fun search(word: String): Boolean = find(word)?.isEnd == true\n\n    fun startsWith(prefix: String): Boolean = find(prefix) != null\n\n    private fun find(s: String): Node? {\n        var node = root\n        for (c in s) node = node.next[c - 'a'] ?: return null\n        return node\n    }\n}",
+        "gotcha": "search must check the isEnd flag; reaching the last node only proves the word is a prefix of some inserted word."
+      },
+      {
+        "approach": "Store words in a trie. Searching is a DFS over the trie: a letter follows its single child, while '.' branches into every non-null child. The search succeeds when the pattern is consumed at a node marked as a word end.",
+        "time": "O(L) add, O(26^d * L) search worst case where d is the number of dots",
+        "space": "O(total characters added)",
+        "code": "class WordDictionary {\n    private class Node {\n        val next = arrayOfNulls<Node>(26)\n        var isEnd = false\n    }\n\n    private val root = Node()\n\n    fun addWord(word: String) {\n        var node = root\n        for (c in word) {\n            val i = c - 'a'\n            node = node.next[i] ?: Node().also { node.next[i] = it }\n        }\n        node.isEnd = true\n    }\n\n    fun search(word: String): Boolean = dfs(word, 0, root)\n\n    private fun dfs(word: String, idx: Int, node: Node): Boolean {\n        if (idx == word.length) return node.isEnd\n        val c = word[idx]\n        if (c == '.') {\n            for (child in node.next) {\n                if (child != null && dfs(word, idx + 1, child)) return true\n            }\n            return false\n        }\n        val child = node.next[c - 'a'] ?: return false\n        return dfs(word, idx + 1, child)\n    }\n}",
+        "gotcha": "A '.' must match exactly one character, so it cannot match an empty position past the end of a stored word."
+      },
+      {
+        "approach": "Build a trie of all words, storing the full word at its end node. DFS from every board cell, following the trie in step with the path and marking cells visited in place. When a node holding a word is reached, record it and clear it to avoid duplicates; prune child nodes that become empty so later searches skip dead branches.",
+        "time": "O(m * n * 4 * 3^(L-1)) where L is the max word length",
+        "space": "O(total characters in words)",
+        "code": "class Solution {\n    private class Node {\n        val next = arrayOfNulls<Node>(26)\n        var word: String? = null\n        var count = 0\n    }\n\n    fun findWords(board: Array<CharArray>, words: Array<String>): List<String> {\n        val root = Node()\n        for (w in words) {\n            var node = root\n            for (c in w) {\n                val i = c - 'a'\n                node = node.next[i] ?: Node().also { node.next[i] = it; node.count++ }\n            }\n            node.word = w\n        }\n        val result = mutableListOf<String>()\n        for (r in board.indices) {\n            for (c in board[0].indices) dfs(board, r, c, root, result)\n        }\n        return result\n    }\n\n    private fun dfs(board: Array<CharArray>, r: Int, c: Int, parent: Node, result: MutableList<String>) {\n        if (r !in board.indices || c !in board[0].indices) return\n        val ch = board[r][c]\n        if (ch == '#') return\n        val idx = ch - 'a'\n        val node = parent.next[idx] ?: return\n        node.word?.let {\n            result.add(it)\n            node.word = null\n        }\n        board[r][c] = '#'\n        dfs(board, r + 1, c, node, result)\n        dfs(board, r - 1, c, node, result)\n        dfs(board, r, c + 1, node, result)\n        dfs(board, r, c - 1, node, result)\n        board[r][c] = ch\n        if (node.count == 0 && node.word == null) {\n            parent.next[idx] = null\n            parent.count--\n        }\n    }\n}",
+        "gotcha": "Without clearing a found word from its trie node, the same word is added more than once when it can be traced from several starting cells."
+      }
+    ]
   }
 }
