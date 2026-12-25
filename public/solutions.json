@@ -1428,5 +1428,57 @@
         "gotcha": "Evict before inserting the new key and only then set the minimum count to 1, otherwise the new key itself can be the one evicted."
       }
     ]
+  },
+  "56": {
+    "day": 56,
+    "items": [
+      {
+        "approach": "Keep the values in a dynamic array and a hash map from each value to its index in that array. Insert appends to the end, and getRandom picks a random index. To remove in constant time, move the last element into the removed element's slot, update its index in the map, then drop the last slot.",
+        "time": "O(1) average per operation",
+        "space": "O(n)",
+        "code": "class RandomizedSet() {\n    private val values = ArrayList<Int>()\n    private val indexOf = HashMap<Int, Int>()\n\n    fun insert(`val`: Int): Boolean {\n        if (`val` in indexOf) return false\n        indexOf[`val`] = values.size\n        values.add(`val`)\n        return true\n    }\n\n    fun remove(`val`: Int): Boolean {\n        val index = indexOf[`val`] ?: return false\n        val last = values[values.size - 1]\n        values[index] = last\n        indexOf[last] = index\n        values.removeAt(values.size - 1)\n        indexOf.remove(`val`)\n        return true\n    }\n\n    fun getRandom(): Int = values[kotlin.random.Random.nextInt(values.size)]\n}",
+        "gotcha": "Delete the removed value from the map after updating the last element's index, otherwise removing the last element itself leaves a stale map entry."
+      },
+      {
+        "approach": "Copying the whole array on every snap is too expensive, so store only the changes. Each index keeps a sorted map from snapshot id to the value set during that snapshot period. A get finds the entry with the largest snapshot id that is not greater than the requested one, and returns 0 if there is none.",
+        "time": "O(log s) for set and get, O(1) for snap, where s is the number of entries at that index",
+        "space": "O(n + number of set calls)",
+        "code": "import java.util.TreeMap\n\nclass SnapshotArray(length: Int) {\n    private val history = Array(length) { TreeMap<Int, Int>() }\n    private var snapId = 0\n\n    fun set(index: Int, `val`: Int) {\n        history[index][snapId] = `val`\n    }\n\n    fun snap(): Int = snapId++\n\n    fun get(index: Int, snap_id: Int): Int =\n        history[index].floorEntry(snap_id)?.value ?: 0\n}",
+        "gotcha": "An index may not have changed in the requested snapshot, so look up the closest earlier snapshot id instead of an exact match."
+      },
+      {
+        "approach": "Store the pages in a list with a pointer to the current page and another to the last valid page. Visiting writes the new page just after the current one and makes it the last valid page, which discards forward history without deleting anything. Back and forward move the current pointer and clamp it to the valid range.",
+        "time": "O(1) per operation (amortized for visit)",
+        "space": "O(n)",
+        "code": "class BrowserHistory(homepage: String) {\n    private val pages = arrayListOf(homepage)\n    private var current = 0\n    private var last = 0\n\n    fun visit(url: String) {\n        current++\n        if (current == pages.size) pages.add(url) else pages[current] = url\n        last = current\n    }\n\n    fun back(steps: Int): String {\n        current = maxOf(0, current - steps)\n        return pages[current]\n    }\n\n    fun forward(steps: Int): String {\n        current = minOf(last, current + steps)\n        return pages[current]\n    }\n}",
+        "gotcha": "Clamp forward to the last valid page, not to the list size, because stale pages from discarded forward history can still be in the list."
+      }
+    ]
+  },
+  "57": {
+    "day": 57,
+    "items": [
+      {
+        "approach": "Treat the jumps as levels of a breadth-first search. The current level ends at the farthest index reachable with the jumps used so far. While scanning that level, track the farthest index the next jump could reach. When the scan hits the end of the level, take one more jump and extend the level to that farthest index.",
+        "time": "O(n)",
+        "space": "O(1)",
+        "code": "class Solution {\n    fun jump(nums: IntArray): Int {\n        var jumps = 0\n        var levelEnd = 0\n        var farthest = 0\n        for (i in 0 until nums.size - 1) {\n            farthest = maxOf(farthest, i + nums[i])\n            if (i == levelEnd) {\n                jumps++\n                levelEnd = farthest\n            }\n        }\n        return jumps\n    }\n}",
+        "gotcha": "Stop the loop before the last index, otherwise you count an extra jump when a level ends exactly at the last index."
+      },
+      {
+        "approach": "This is a greedy interval problem. Sort the balloons by their end coordinate and shoot the first arrow at the end of the first balloon, which is the furthest right it can go while still bursting it. Skip every balloon that starts at or before the arrow, and shoot a new arrow at the end of the first balloon that starts after it.",
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "code": "class Solution {\n    fun findMinArrowShots(points: Array<IntArray>): Int {\n        if (points.isEmpty()) return 0\n        val sorted = points.sortedBy { it[1] }\n        var arrows = 1\n        var arrowAt = sorted[0][1]\n        for (balloon in sorted) {\n            if (balloon[0] > arrowAt) {\n                arrows++\n                arrowAt = balloon[1]\n            }\n        }\n        return arrows\n    }\n}",
+        "gotcha": "Do not sort with a subtraction comparator such as a[1] - b[1], because coordinates span the full Int range and the subtraction can overflow."
+      },
+      {
+        "approach": "Keep the current head of each non-empty list in a min-heap ordered by node value. Repeatedly pop the smallest node, append it to the result, and push that node's successor if it has one. The heap never holds more than k nodes, so each of the N total nodes costs O(log k).",
+        "time": "O(N log k)",
+        "space": "O(k)",
+        "code": "import java.util.PriorityQueue\n\nclass Solution {\n    fun mergeKLists(lists: Array<ListNode?>): ListNode? {\n        val heap = PriorityQueue<ListNode>(compareBy { it.`val` })\n        for (head in lists) {\n            if (head != null) heap.add(head)\n        }\n        val dummy = ListNode(0)\n        var tail = dummy\n        while (heap.isNotEmpty()) {\n            val node = heap.poll()\n            tail.next = node\n            tail = node\n            node.next?.let { heap.add(it) }\n        }\n        return dummy.next\n    }\n}",
+        "gotcha": "The input can be empty or contain null lists, so only add non-null heads to the heap."
+      }
+    ]
   }
 }
